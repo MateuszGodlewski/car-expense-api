@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: car-expense-api
+  datasource:
+    url: jdbc:postgresql://localhost:5432/carexpense
+    username: ${DB_USERNAME:carexpense_user}
+    password: ${DB_PASSWORD:carexpense_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
