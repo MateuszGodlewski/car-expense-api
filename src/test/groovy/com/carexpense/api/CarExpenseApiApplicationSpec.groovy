@@ -10,7 +10,7 @@ class CarExpenseApiApplicationSpec extends AbstractIntegrationSpec {
 
     def "should load Spring application context and apply Flyway migrations on PostgreSQL container"() {
         expect: "Postgres container is running"
-        postgres.isRunning()
+        AbstractIntegrationSpec.postgres.isRunning()
 
         and: "Flyway has successfully applied at least the initial migration"
         flyway.info().applied().length >= 1
