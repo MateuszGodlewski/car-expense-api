@@ -13,6 +13,7 @@
 - **Financial Data:** Always use `BigDecimal` (mapped to `NUMERIC(10, 2)` in SQL) for monetary amounts and fuel prices. Never use `double` or `float` for money.
 - **Validation:** Use Jakarta Bean Validation annotations (`@NotNull`, `@Positive`, `@PastOrPresent`) on request DTO records and `@Valid` in controllers.
 - **REST API:** Follow RESTful naming conventions. Return `ResponseEntity` with appropriate HTTP status codes (`201 Created`, `204 No Content`, etc.).
+- **Architecture:** Package-by-Feature modular structure (`com.carexpense.api.<feature>.api` and `com.carexpense.api.<feature>.domain`).
 
 ## Testing Rules
 - **Spock Only:** Write ALL unit and integration tests using **Spock Framework** (Groovy classes extending `spock.lang.Specification`) placed in `src/test/groovy` with the `*Spec.groovy` suffix.
