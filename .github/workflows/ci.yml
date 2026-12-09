@@ -32,7 +32,7 @@ jobs:
         run: ./mvnw verify --no-transfer-progress
 
       - name: Publish Test Report
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3.3.1
         if: success() || failure()
         with:
           name: Spock & Integration Tests
