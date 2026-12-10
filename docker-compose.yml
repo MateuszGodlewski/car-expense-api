@@ -8,6 +8,11 @@
         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       ports:
         - "5432:5432"
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+        interval: 5s
+        timeout: 5s
+        retries: 12
 
     keycloak:
       image: quay.io/keycloak/keycloak:26.4.7
@@ -22,3 +27,20 @@
         - "127.0.0.1:8081:8080"
       volumes:
         - ./realm-export.json:/opt/keycloak/data/import/carexpense-realm.json:ro
+
+    api:
+      profiles: ["full"]
+      build: .
+      environment:
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+        DB_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+        DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+        OAUTH2_ISSUER_URI: ${OAUTH2_ISSUER_URI:-http://localhost:8081/realms/carexpense}
+        OAUTH2_JWK_SET_URI: ${OAUTH2_JWK_SET_URI:-http://keycloak:8080/realms/carexpense/protocol/openid-connect/certs}
+      ports:
+        - "8080:8080"
+      depends_on:
+        postgres:
+          condition: service_healthy
+        keycloak:
+          condition: service_started

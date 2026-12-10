@@ -1,9 +1,51 @@
-# car-expense-api
-REST API for CarExpense – a comprehensive vehicle maintenance and fuel cost tracking platform. Built with Java 25, Spring Boot, PostgreSQL, Flyway, and OAuth2/JWT.
+# Car Expense API
 
-For local development, copy `.env.example` to `.env` and set your PostgreSQL and Keycloak credentials.
-Then run `docker compose up -d` and `./mvnw spring-boot:run`. Set `DB_USERNAME` and `DB_PASSWORD`
-for the application to match `POSTGRES_USER` and `POSTGRES_PASSWORD` in `.env`.
+A REST API for tracking vehicle ownership costs and maintenance.
+
+## Features
+
+- Manage vehicles and their expenses.
+- Track fuel purchases and calculate fuel consumption.
+- Record maintenance history and manage reminders.
+- Explore total cost of ownership (TCO) and monthly analytics.
+
+## Technology
+
+- Java 25 and Spring Boot 4.2
+- PostgreSQL 17 and Flyway
+- Spring Security OAuth2 resource server and Keycloak
+- Spock, Testcontainers and ArchUnit
+
+## Architecture
+
+The code is organized by feature, including `vehicle`, `expense`, `fuel`, `reminder`,
+`analytics` and `user`. Feature API and domain packages separate HTTP contracts from business
+logic, while `common` contains shared security and infrastructure. Requests use the authenticated
+user identity to scope access to their data. Flyway manages the database schema.
+
+## Local development
+
+Requirements: Java 25, Docker with Compose, and a shell capable of running the Maven wrapper.
+
+1. Copy `.env.example` to `.env` and replace its placeholder credentials. To use the local
+   `testuser` / `password` login, set `KEYCLOAK_TEST_USERNAME=testuser` and
+   `KEYCLOAK_TEST_PASSWORD=password` in `.env`.
+2. Start the development services with `docker compose up -d`.
+3. Set `DB_USERNAME` and `DB_PASSWORD` in your shell to match `POSTGRES_USER` and
+   `POSTGRES_PASSWORD` in `.env`. The IDE-run application connects to database `carexpense`;
+   if you change `POSTGRES_DB`, also set `SPRING_DATASOURCE_URL` accordingly.
+4. Run `./mvnw spring-boot:run` (on Windows, `./mvnw.cmd spring-boot:run`). Open
+   [Swagger UI](http://localhost:8080/swagger-ui.html), select **Authorize**, and sign in
+   with the test user.
+
+Alternatively, `docker compose --profile full up -d --build` starts the API as well as
+PostgreSQL and Keycloak. Compose's `.env` supplies interpolation values to Compose; it does not
+automatically export them to an IDE or shell.
+
+The supplied Compose and realm configuration is for local development only: it uses HTTP,
+development credentials and Keycloak development mode. Use TLS, dedicated secrets and a
+production identity provider configuration for deployment.
+
 Keycloak is available at `http://localhost:8081` with realm `carexpense`, public client
 `carexpense-web`, and the test user configured by `KEYCLOAK_TEST_USERNAME` and `KEYCLOAK_TEST_PASSWORD`.
 The admin credentials are configured by `KC_BOOTSTRAP_ADMIN_USERNAME` and `KC_BOOTSTRAP_ADMIN_PASSWORD`.
@@ -38,6 +80,11 @@ Browser requests to `/api/v1/**` are allowed from `http://localhost:4200` by def
 `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact origins for other environments; CORS
 does not replace bearer-token authentication. Configure Keycloak's client redirect URIs and web
 origins separately for any Angular application.
+
+## Running tests
+
+Run `./mvnw test` (or `./mvnw.cmd test` on Windows). Integration tests require a running
+Docker daemon for Testcontainers. Run `./mvnw verify` for the complete verification lifecycle.
 
 ## Vehicle analytics
 
