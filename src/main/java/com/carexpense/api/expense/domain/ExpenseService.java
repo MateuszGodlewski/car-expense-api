@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -17,10 +18,12 @@ import java.util.UUID;
 public class ExpenseService {
     private final ExpenseRepository repository;
     private final VehicleService vehicles;
+    private final Clock clock;
 
-    public ExpenseService(ExpenseRepository repository, VehicleService vehicles) {
+    public ExpenseService(ExpenseRepository repository, VehicleService vehicles, Clock clock) {
         this.repository = repository;
         this.vehicles = vehicles;
+        this.clock = clock;
     }
 
     public void verifyVehicleOwnership(UUID vehicleId, UUID ownerId) {
@@ -31,7 +34,7 @@ public class ExpenseService {
     public Expense create(UUID vehicleId, UUID ownerId, ExpenseCategory category, LocalDate date, BigDecimal amount,
                           Integer odometerKm, String title, String notes, MaintenanceDetails maintenance) {
         verifyVehicleOwnership(vehicleId, ownerId);
-        if (category == null || date == null || date.isAfter(LocalDate.now()) || amount == null
+        if (category == null || date == null || date.isAfter(LocalDate.now(clock)) || amount == null
                 || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2
                 || amount.compareTo(new BigDecimal("99999999.99")) > 0
                 || (odometerKm != null && odometerKm < 0) || title == null || title.isBlank() || title.length() > 150
