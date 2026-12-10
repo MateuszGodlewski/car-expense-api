@@ -1,3 +1,13 @@
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
 spring:
   application:
     name: car-expense-api
