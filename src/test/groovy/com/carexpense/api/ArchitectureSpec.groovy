@@ -48,7 +48,7 @@ class ArchitectureSpec extends Specification {
         rule.check(importedClasses)
     }
 
-    def "feature modules should not access internal domain packages of other modules"() {
+    def "fuel module should not access vehicle or expense domain packages"() {
         given:
         def rule = ArchRuleDefinition.noClasses()
                 .that().resideInAPackage("com.carexpense.api.fuel..")

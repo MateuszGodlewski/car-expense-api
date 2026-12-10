@@ -10,7 +10,7 @@
 ## Coding Conventions & Architecture
 - **No Lombok:** Do NOT use Lombok annotations (`@Data`, `@Slf4j`, etc.). Use Java `record` for DTOs/requests/responses, standard constructors for Spring bean injection, and SLF4J `LoggerFactory` for logging.
 - **Database Migrations:** Never modify existing Flyway migration files (`V1__...`). Always create a new versioned SQL script (`V2__...`, `V3__...`) in `src/main/resources/db/migration`.
-- **Financial Data:** Always use `BigDecimal` (mapped to `NUMERIC(10, 2)` in SQL) for monetary amounts and fuel prices. Never use `double` or `float` for money.
+- **Financial Data:** Always use `BigDecimal` for monetary amounts and fuel prices. Map monetary amounts to `NUMERIC(10, 2)` and fuel prices to `NUMERIC(8, 3)` in SQL. Never use `double` or `float` for money.
 - **Validation:** Use Jakarta Bean Validation annotations (`@NotNull`, `@Positive`, `@PastOrPresent`) on request DTO records and `@Valid` in controllers.
 - **REST API:** Follow RESTful naming conventions. Return `ResponseEntity` with appropriate HTTP status codes (`201 Created`, `204 No Content`, etc.).
 - **Architecture:** Package-by-Feature modular structure (`com.carexpense.api.<feature>.api` and `com.carexpense.api.<feature>.domain`).

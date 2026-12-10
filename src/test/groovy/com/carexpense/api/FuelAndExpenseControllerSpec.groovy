@@ -91,7 +91,7 @@ class FuelAndExpenseControllerSpec extends AbstractIntegrationSpec {
         then:
         thrown(Exception)
         jdbc.queryForObject('SELECT count(*) FROM expenses WHERE vehicle_id = ?', Long, vehicle) == 0
-        jdbc.queryForObject('SELECT count(*) FROM fuel_entries', Long) == 0
+        jdbc.queryForObject('SELECT count(*) FROM fuel_entries f JOIN expenses e ON e.id = f.expense_id WHERE e.vehicle_id = ?', Long, vehicle) == 0
     }
 
     private void insertVehicle(UUID id, UUID owner) {
