@@ -18,7 +18,7 @@ class ArchitectureSpec extends Specification {
     def "API layer (controllers and DTOs) should not access repositories directly"() {
         given:
         def rule = ArchRuleDefinition.noClasses()
-                .that().resideInAPackage("..api..")
+                .that().resideInAPackage("com.carexpense.api.*.api..")
                 .should().dependOnClassesThat().haveSimpleNameEndingWith("Repository")
                 .allowEmptyShould(true)
 
@@ -30,7 +30,7 @@ class ArchitectureSpec extends Specification {
         given:
         def rule = ArchRuleDefinition.noClasses()
                 .that().resideInAPackage("..domain..")
-                .should().dependOnClassesThat().resideInAPackage("..api..")
+                .should().dependOnClassesThat().resideInAPackage("com.carexpense.api.*.api..")
                 .allowEmptyShould(true)
 
         expect:
