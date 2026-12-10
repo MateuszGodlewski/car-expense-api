@@ -3,8 +3,22 @@
       image: postgres:17-alpine
       container_name: carexpense-db
       environment:
-        POSTGRES_DB: ${POSTGRES_DB}
-        POSTGRES_USER: ${POSTGRES_USER}
-        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+        POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       ports:
         - "5432:5432"
+
+    keycloak:
+      image: quay.io/keycloak/keycloak:26.4.7
+      container_name: carexpense-keycloak
+      command: start-dev --import-realm
+      environment:
+        KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?Set KC_BOOTSTRAP_ADMIN_USERNAME in .env}
+        KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?Set KC_BOOTSTRAP_ADMIN_PASSWORD in .env}
+        KEYCLOAK_TEST_USERNAME: ${KEYCLOAK_TEST_USERNAME:?Set KEYCLOAK_TEST_USERNAME in .env}
+        KEYCLOAK_TEST_PASSWORD: ${KEYCLOAK_TEST_PASSWORD:?Set KEYCLOAK_TEST_PASSWORD in .env}
+      ports:
+        - "127.0.0.1:8081:8080"
+      volumes:
+        - ./realm-export.json:/opt/keycloak/data/import/carexpense-realm.json:ro

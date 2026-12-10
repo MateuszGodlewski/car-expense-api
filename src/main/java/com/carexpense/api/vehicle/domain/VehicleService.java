@@ -33,4 +33,9 @@ public class VehicleService {
         return vehicleRepository.findByIdAndOwnerId(vehicleId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found"));
     }
+
+    @Transactional
+    public void delete(UUID ownerId, UUID vehicleId) {
+        vehicleRepository.delete(findById(ownerId, vehicleId));
+    }
 }

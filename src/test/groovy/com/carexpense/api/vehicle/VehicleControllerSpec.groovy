@@ -30,9 +30,9 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
 
     def setup() {
         [OWNER, OTHER_OWNER].each { id ->
-            if (jdbc.update('''INSERT INTO users (id, email, display_name)
-                               VALUES (?, ?, ?) ON CONFLICT (id) DO NOTHING''',
-                    id, "${id}@vehicle-spec.invalid".toString(), 'Vehicle test') == 1) {
+            if (jdbc.update('''INSERT INTO users (id, external_id, email, display_name)
+                               VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING''',
+                    id, id.toString(), "${id}@vehicle-spec.invalid".toString(), 'Vehicle test') == 1) {
                 insertedUsers << id
             }
         }
@@ -47,7 +47,7 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
         insertedUsers.each { id -> jdbc.update('DELETE FROM users WHERE id = ?', id) }
     }
 
-    def 'POST creates a vehicle for the default owner and returns its location and representation'() {
+    def 'POST creates a vehicle for the authenticated owner and returns its location and representation'() {
         given:
         def payload = validVehicle() + [ownerId: OTHER_OWNER.toString()]
 
@@ -100,7 +100,7 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
         retrieved.productionYear == payload.productionYear
     }
 
-    def 'GET lists only the default owner vehicles and retrieves an owned vehicle'() {
+    def 'GET lists only the authenticated owner vehicles and retrieves an owned vehicle'() {
         when:
         def response = get('/api/v1/vehicles')
 
@@ -182,11 +182,13 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
 
     private HttpResponse<String> get(String path) {
         client.send(HttpRequest.newBuilder(URI.create("http://localhost:${port}${path}"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
                 .GET().build(), HttpResponse.BodyHandlers.ofString())
     }
 
     private HttpResponse<String> post(Map payload) {
         client.send(HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/v1/vehicles"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
                 .header('Content-Type', 'application/json')
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
                 .build(), HttpResponse.BodyHandlers.ofString())
