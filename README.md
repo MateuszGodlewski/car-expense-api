@@ -8,7 +8,9 @@ Keycloak is available at `http://localhost:8081` with realm `carexpense`, public
 `carexpense-web`, and the test user configured by `KEYCLOAK_TEST_USERNAME` and `KEYCLOAK_TEST_PASSWORD`.
 The admin credentials are configured by `KC_BOOTSTRAP_ADMIN_USERNAME` and `KC_BOOTSTRAP_ADMIN_PASSWORD`.
 These settings are for development only. The client permits redirects from
-`http://localhost:3000`. Keycloak data is ephemeral and re-imported on container creation.
+`http://localhost:3000`. A separate public client, `carexpense-swagger`, permits the Swagger OAuth2
+redirect from `http://localhost:8080/swagger-ui/oauth2-redirect.html` using PKCE. Keycloak data is
+ephemeral and re-imported on container creation; existing realms must be updated or re-imported.
 
 API requests to `/api/v1/**` require an `Authorization: Bearer <access_token>` header. For local testing,
 obtain an access token using the password grant (the web client should use authorization code with PKCE).
@@ -25,6 +27,17 @@ The issuer and JWKS URLs can be configured through `OAUTH2_ISSUER_URI` and `OAUT
 Tokens must contain `sub`, `email` and `name`; the corresponding user is created or updated on demand.
 Existing development users are not automatically linked to a Keycloak identity. Swagger UI is available at
 `/swagger-ui.html`; the API documentation and health endpoint are public.
+
+Swagger UI's **Authorize** button uses the Keycloak authorization-code flow with PKCE. Keep the
+`openid`, `profile`, and `email` scopes selected to obtain the identity claims required by the API. Configure
+the public client with `SWAGGER_OAUTH_CLIENT_ID` if needed; its redirect URI and web origin must
+match the backend's browser-facing URL in Keycloak. The OpenAPI contract is available at
+`/v3/api-docs` (JSON) and `/v3/api-docs.yaml` (YAML).
+
+Browser requests to `/api/v1/**` are allowed from `http://localhost:4200` by default. Set
+`CORS_ALLOWED_ORIGINS` to a comma-separated list of exact origins for other environments; CORS
+does not replace bearer-token authentication. Configure Keycloak's client redirect URIs and web
+origins separately for any Angular application.
 
 ## Vehicle analytics
 
