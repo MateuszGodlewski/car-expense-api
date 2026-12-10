@@ -24,8 +24,8 @@ class ReminderControllerSpec extends AbstractIntegrationSpec {
 
     def setup() {
         [OWNER, OTHER].each { id ->
-            if (jdbc.update('INSERT INTO users (id, email, display_name) VALUES (?, ?, ?) ON CONFLICT (id) DO NOTHING',
-                    id, "${id}@reminder-spec.invalid".toString(), 'Test') == 1) insertedUsers << id
+            if (jdbc.update('INSERT INTO users (id, external_id, email, display_name) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING',
+                    id, id.toString(), "${id}@reminder-spec.invalid".toString(), 'Test') == 1) insertedUsers << id
         }
         insertVehicle(vehicle, OWNER)
         insertVehicle(foreignVehicle, OTHER)
@@ -162,6 +162,7 @@ class ReminderControllerSpec extends AbstractIntegrationSpec {
 
     private HttpResponse<String> request(String method, String path, Map payload = null) {
         def builder = HttpRequest.newBuilder(URI.create("http://localhost:${port}${path}"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
         if (payload != null) {
             builder.header('Content-Type', 'application/json')
                     .method(method, HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))

@@ -26,8 +26,8 @@ class FuelAndExpenseControllerSpec extends AbstractIntegrationSpec {
 
     def setup() {
         [OWNER, OTHER].each { id ->
-            if (jdbc.update('INSERT INTO users (id, email, display_name) VALUES (?, ?, ?) ON CONFLICT (id) DO NOTHING',
-                    id, "${id}@fuel-spec.invalid".toString(), 'Test') == 1) insertedUsers << id
+            if (jdbc.update('INSERT INTO users (id, external_id, email, display_name) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING',
+                    id, id.toString(), "${id}@fuel-spec.invalid".toString(), 'Test') == 1) insertedUsers << id
         }
         insertVehicle(vehicle, OWNER)
         insertVehicle(foreignVehicle, OTHER)
@@ -108,6 +108,7 @@ class FuelAndExpenseControllerSpec extends AbstractIntegrationSpec {
 
     private HttpResponse<String> request(String method, UUID id, String path, Map payload) {
         def builder = HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/v1/vehicles/${id}/${path}"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
         if (method == 'POST') builder.header('Content-Type', 'application/json').POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
         else builder.GET()
         client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
