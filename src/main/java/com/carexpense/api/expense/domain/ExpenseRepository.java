@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ExpenseRepository extends JpaRepository<Expense, UUID> {
+    List<Expense> findAllByVehicleId(UUID vehicleId);
     Page<Expense> findAllByVehicleId(UUID vehicleId, Pageable pageable);
     Optional<Expense> findByIdAndVehicleId(UUID id, UUID vehicleId);
     List<Expense> findAllByVehicleIdAndCategoryOrderByExpenseDateAscCreatedAtAscIdAsc(UUID vehicleId, ExpenseCategory category);
