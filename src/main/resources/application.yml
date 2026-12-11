@@ -31,6 +31,8 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
 springdoc:
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
   swagger-ui:
     oauth:
       client-id: ${SWAGGER_OAUTH_CLIENT_ID:carexpense-swagger}
