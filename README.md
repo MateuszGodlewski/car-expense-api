@@ -50,7 +50,7 @@ Keycloak is available at `http://localhost:8081` with realm `carexpense`, public
 `carexpense-web`, and the test user configured by `KEYCLOAK_TEST_USERNAME` and `KEYCLOAK_TEST_PASSWORD`.
 The admin credentials are configured by `KC_BOOTSTRAP_ADMIN_USERNAME` and `KC_BOOTSTRAP_ADMIN_PASSWORD`.
 These settings are for development only. The client permits redirects from
-`http://localhost:3000`. A separate public client, `carexpense-swagger`, permits the Swagger OAuth2
+`http://localhost:4200`. A separate public client, `carexpense-swagger`, permits the Swagger OAuth2
 redirect from `http://localhost:8080/swagger-ui/oauth2-redirect.html` using PKCE. Keycloak data is
 ephemeral and re-imported on container creation; existing realms must be updated or re-imported.
 
@@ -79,7 +79,7 @@ match the backend's browser-facing URL in Keycloak. The OpenAPI contract is avai
 Browser requests to `/api/v1/**` are allowed from `http://localhost:4200` by default. Set
 `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact origins for other environments; CORS
 does not replace bearer-token authentication. Configure Keycloak's client redirect URIs and web
-origins separately for any Angular application.
+origins separately when using another Angular origin.
 
 ## Running tests
 
