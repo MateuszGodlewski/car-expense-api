@@ -132,6 +132,26 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
         body.make == 'Own'
     }
 
+    def 'new subject with an existing email retains access to the existing owner vehicles'() {
+        given:
+        def newSubject = UUID.randomUUID().toString()
+        def email = "${OWNER}@vehicle-spec.invalid".toString()
+
+        when:
+        def response = client.send(HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/v1/vehicles/${ownVehicle}"))
+                .header('Authorization', "Bearer ${token(newSubject, email, 'Updated Name')}".toString())
+                .GET().build(), HttpResponse.BodyHandlers.ofString())
+
+        then:
+        response.statusCode() == 200
+        JSON.readValue(response.body(), Map).id == ownVehicle.toString()
+        def user = jdbc.queryForMap('SELECT id, external_id, display_name FROM users WHERE email = ?', email)
+        user.id == OWNER
+        user.external_id == newSubject
+        user.display_name == 'Updated Name'
+        jdbc.queryForObject('SELECT owner_id FROM vehicles WHERE id = ?', UUID, ownVehicle) == OWNER
+    }
+
     def 'GET returns 404 for an unknown vehicle and another owner vehicle'() {
         when:
         def response = get("/api/v1/vehicles/${foreign ? otherVehicle : UUID.randomUUID()}")
