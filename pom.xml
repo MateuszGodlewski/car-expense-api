@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.carexpense</groupId>
     <artifactId>car-expense-api</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <name>car-expense-api</name>
     <description>REST API for CarExpense vehicle maintenance and fuel tracking platform</description>
 
