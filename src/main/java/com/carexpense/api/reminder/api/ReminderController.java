@@ -3,6 +3,7 @@ package com.carexpense.api.reminder.api;
 import com.carexpense.api.common.CurrentUserProvider;
 import com.carexpense.api.reminder.domain.ReminderService;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
 public class ReminderController {
     private final ReminderService reminders;
     private final CurrentUserProvider currentUser;
