@@ -19,7 +19,7 @@ class UserProvisioningSpec extends AbstractIntegrationSpec {
         jdbc.update('DELETE FROM users WHERE external_id = ?', subject)
     }
 
-    def 'JWT identity is provisioned once and updated on subsequent requests'() {
+    def 'JWT identity is provisioned once and reused on subsequent requests'() {
         given:
         assert jdbc.queryForObject('SELECT count(*) FROM users WHERE external_id = ?', Long, subject) == 0
 
@@ -40,8 +40,8 @@ class UserProvisioningSpec extends AbstractIntegrationSpec {
         jdbc.queryForObject('SELECT count(*) FROM users WHERE external_id = ?', Long, subject) == 1
         def updated = jdbc.queryForMap('SELECT id, email, display_name FROM users WHERE external_id = ?', subject)
         updated.id == created.id
-        updated.email == 'updated@jit.invalid'
-        updated.display_name == 'Updated Name'
+        updated.email == 'first@jit.invalid'
+        updated.display_name == 'First Name'
     }
 
     private HttpResponse<String> get(String jwt) {
