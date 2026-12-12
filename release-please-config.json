@@ -4,8 +4,6 @@
     ".": {
       "release-type": "maven",
       "skip-snapshot": true,
-      "include-v-in-tag": true,
-      "include-v-in-release-name": true,
       "changelog-sections": [
         {
           "type": "feat",
