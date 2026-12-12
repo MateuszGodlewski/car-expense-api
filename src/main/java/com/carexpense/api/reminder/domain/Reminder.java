@@ -40,6 +40,10 @@ public class Reminder {
 
     public Reminder(UUID vehicleId, String title, ReminderType type, LocalDate dueDate, Integer dueOdometerKm, String notes) {
         this.vehicleId = vehicleId;
+        update(title, type, dueDate, dueOdometerKm, notes);
+    }
+
+    public void update(String title, ReminderType type, LocalDate dueDate, Integer dueOdometerKm, String notes) {
         this.title = title;
         this.type = type;
         this.dueDate = dueDate;

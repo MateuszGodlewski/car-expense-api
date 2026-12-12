@@ -36,7 +36,7 @@ public class Expense {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
-    @OneToOne(mappedBy = "expense", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "expense", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private MaintenanceEntry maintenance;
 
     protected Expense() {}
@@ -54,6 +54,23 @@ public class Expense {
 
     public void addMaintenance(String workshopName, String replacedParts, LocalDate warrantyUntil) {
         this.maintenance = new MaintenanceEntry(this, workshopName, replacedParts, warrantyUntil);
+    }
+
+    public void update(ExpenseCategory category, LocalDate date, BigDecimal amount, Integer odometerKm,
+                       String title, String notes, ExpenseService.MaintenanceDetails details) {
+        this.category = category;
+        this.expenseDate = date;
+        this.amount = amount;
+        this.odometerKm = odometerKm;
+        this.title = title;
+        this.notes = notes;
+        if (details == null) {
+            this.maintenance = null;
+        } else if (maintenance == null) {
+            addMaintenance(details.workshopName(), details.replacedParts(), details.warrantyUntil());
+        } else {
+            maintenance.update(details.workshopName(), details.replacedParts(), details.warrantyUntil());
+        }
     }
 
     public UUID getId() { return id; }

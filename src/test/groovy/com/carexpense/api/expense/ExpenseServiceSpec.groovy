@@ -4,6 +4,7 @@ import com.carexpense.api.expense.domain.ExpenseCategory
 import com.carexpense.api.expense.domain.ExpenseRepository
 import com.carexpense.api.expense.domain.ExpenseService
 import com.carexpense.api.vehicle.domain.VehicleService
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.HttpStatus
 import org.springframework.web.server.ResponseStatusException
 import spock.lang.Specification
@@ -18,7 +19,7 @@ class ExpenseServiceSpec extends Specification {
     def repository = Mock(ExpenseRepository)
     def vehicles = Stub(VehicleService)
     def clock = Clock.fixed(Instant.parse('2020-01-01T23:30:00Z'), ZoneId.of('Europe/Warsaw'))
-    def service = new ExpenseService(repository, vehicles, clock)
+    def service = new ExpenseService(repository, vehicles, clock, Mock(ApplicationEventPublisher))
 
     @Unroll
     def "expense date #date is accepted relative to the clock's local date"() {

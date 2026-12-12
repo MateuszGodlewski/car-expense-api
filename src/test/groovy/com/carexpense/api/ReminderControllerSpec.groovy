@@ -106,6 +106,60 @@ class ReminderControllerSpec extends AbstractIntegrationSpec {
         'odometer only' | [dueDate: null, dueOdometerKm: 0]
     }
 
+    def 'updates all editable fields and preserves completion and identity'() {
+        given:
+        def created = request('POST', "/api/v1/vehicles/${vehicle}/reminders", validReminder())
+        def original = JSON.readValue(created.body(), Map)
+        def id = original.id
+        request('PATCH', "/api/v1/reminders/${id}/complete")
+        def replacement = [title: 'Updated', type: 'SERVICE', dueDate: null, dueOdometerKm: 0, notes: null]
+
+        when:
+        def updated = request('PUT', "/api/v1/reminders/${id}", replacement)
+        def fetched = request('GET', "/api/v1/reminders/${id}")
+
+        then:
+        updated.statusCode() == 200
+        fetched.statusCode() == 200
+        def body = JSON.readValue(updated.body(), Map)
+        body.id == id
+        body.vehicleId == vehicle.toString()
+        body.title == replacement.title
+        body.type == replacement.type
+        body.dueDate == null
+        body.dueOdometerKm == 0
+        body.notes == null
+        body.completed
+        body.status == 'COMPLETED'
+        def persisted = JSON.readValue(fetched.body(), Map)
+        [persisted.title, persisted.type, persisted.dueDate, persisted.dueOdometerKm, persisted.notes, persisted.completed, persisted.status] ==
+                [body.title, body.type, body.dueDate, body.dueOdometerKm, body.notes, body.completed, body.status]
+    }
+
+    def 'rejects invalid updates without modifying the reminder: #description'() {
+        given:
+        def created = request('POST', "/api/v1/vehicles/${vehicle}/reminders", validReminder())
+        def original = JSON.readValue(created.body(), Map)
+
+        when:
+        def response = request('PUT', "/api/v1/reminders/${original.id}", validReminder() + changes)
+
+        then:
+        response.statusCode() == 400
+        def persisted = JSON.readValue(request('GET', "/api/v1/reminders/${original.id}").body(), Map)
+        [persisted.title, persisted.type, persisted.dueDate, persisted.dueOdometerKm, persisted.notes, persisted.completed] ==
+                [original.title, original.type, original.dueDate, original.dueOdometerKm, original.notes, original.completed]
+
+        where:
+        description         | changes
+        'missing target'    | [dueDate: null, dueOdometerKm: null]
+        'negative odometer' | [dueOdometerKm: -1]
+        'blank title'       | [title: '   ']
+        'long title'        | [title: 'x' * 151]
+        'missing type'      | [type: null]
+        'unknown type'      | [type: 'INVALID']
+    }
+
     def 'rejects invalid reminder data without saving: #description'() {
         when:
         def response = request('POST', "/api/v1/vehicles/${vehicle}/reminders", validReminder() + changes)
@@ -137,18 +191,34 @@ class ReminderControllerSpec extends AbstractIntegrationSpec {
         foreign << [true, false]
     }
 
-    def 'foreign and missing reminders cannot be read, completed or deleted'() {
+    def 'foreign and missing reminders cannot be read, updated, completed or deleted'() {
         given:
         def id = foreign ? foreignReminder : UUID.randomUUID()
 
         expect:
         request('GET', "/api/v1/reminders/${id}").statusCode() == 404
+        request('PUT', "/api/v1/reminders/${id}", validReminder()).statusCode() == 404
         request('PATCH', "/api/v1/reminders/${id}/complete").statusCode() == 404
         request('DELETE', "/api/v1/reminders/${id}").statusCode() == 404
         !jdbc.queryForObject('SELECT is_completed FROM reminders WHERE id = ?', Boolean, foreignReminder)
+        jdbc.queryForObject('SELECT title FROM reminders WHERE id = ?', String, foreignReminder) == 'Foreign'
 
         where:
         foreign << [true, false]
+    }
+
+    def 'OpenAPI describes reminder update and deletion'() {
+        when:
+        def response = request('GET', '/v3/api-docs')
+
+        then:
+        response.statusCode() == 200
+        def api = JSON.readValue(response.body(), Map)
+        def path = api.paths['/api/v1/reminders/{id}']
+        path.put.requestBody.content['application/json'].schema.'$ref' == '#/components/schemas/UpdateReminderRequest'
+        path.put.responses.keySet().containsAll(['200', '400', '404'])
+        path.put.responses['200'].content.containsKey('application/json')
+        path.delete.responses.keySet().containsAll(['204', '404'])
     }
 
     private void insertVehicle(UUID id, UUID owner) {

@@ -60,6 +60,11 @@ public class Vehicle {
     public Vehicle(UUID ownerId, String make, String model, int productionYear, String licensePlate,
                    FuelType fuelType, String currency, int initialOdometerKm) {
         this.ownerId = ownerId;
+        update(make, model, productionYear, licensePlate, fuelType, currency, initialOdometerKm);
+    }
+
+    public void update(String make, String model, int productionYear, String licensePlate,
+                       FuelType fuelType, String currency, int initialOdometerKm) {
         this.make = make;
         this.model = model;
         this.productionYear = productionYear;

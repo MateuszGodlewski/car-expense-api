@@ -190,6 +190,109 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
         'currency too long'  | [currency: 'PLNN']
     }
 
+    def 'PUT replaces vehicle details without changing ownership'() {
+        given:
+        def payload = validVehicle() + [licensePlate: null, ownerId: OTHER_OWNER.toString()]
+        def before = jdbc.queryForMap('SELECT created_at, owner_id FROM vehicles WHERE id = ?', ownVehicle)
+
+        when:
+        def response = put(ownVehicle, payload)
+
+        then:
+        response.statusCode() == 200
+        def body = JSON.readValue(response.body(), Map)
+        body.id == ownVehicle.toString()
+        body.make == payload.make
+        body.model == payload.model
+        body.productionYear == payload.productionYear
+        body.licensePlate == null
+        body.fuelType == payload.fuelType
+        body.currency == payload.currency
+        body.initialOdometerKm == payload.initialOdometerKm
+        def row = jdbc.queryForMap('SELECT * FROM vehicles WHERE id = ?', ownVehicle)
+        row.owner_id == before.owner_id
+        row.created_at == before.created_at
+        row.make == payload.make
+        row.model == payload.model
+        row.production_year == payload.productionYear
+        row.license_plate == null
+        row.fuel_type == payload.fuelType
+        row.currency == payload.currency
+        row.initial_odometer_km == payload.initialOdometerKm
+        JSON.readValue(get("/api/v1/vehicles/${ownVehicle}").body(), Map).make == payload.make
+    }
+
+    def 'PUT rejects invalid data without changing the vehicle'() {
+        when:
+        def response = put(ownVehicle, validVehicle() + changes)
+
+        then:
+        response.statusCode() == 400
+        jdbc.queryForObject('SELECT make FROM vehicles WHERE id = ?', String, ownVehicle) == 'Own'
+
+        where:
+        changes << [[make: ''], [productionYear: null], [initialOdometerKm: -1], [fuelType: 'INVALID'], [currency: 'PLNN']]
+    }
+
+    def '#method returns 404 for missing or foreign vehicles without changing the foreign vehicle'() {
+        given:
+        def id = foreign ? otherVehicle : UUID.randomUUID()
+
+        when:
+        def response = method == 'PUT' ? put(id, validVehicle()) : delete(id)
+
+        then:
+        response.statusCode() == 404
+        jdbc.queryForObject('SELECT make FROM vehicles WHERE id = ?', String, otherVehicle) == 'Other'
+
+        where:
+        method   | foreign
+        'PUT'    | false
+        'PUT'    | true
+        'DELETE' | false
+        'DELETE' | true
+    }
+
+    def 'DELETE removes an owned vehicle and returns no content'() {
+        when:
+        def response = delete(ownVehicle)
+
+        then:
+        response.statusCode() == 204
+        response.body().isEmpty()
+        jdbc.queryForObject('SELECT count(*) FROM vehicles WHERE id = ?', Long, ownVehicle) == 0
+        get("/api/v1/vehicles/${ownVehicle}").statusCode() == 404
+        jdbc.queryForObject('SELECT count(*) FROM vehicles WHERE id = ?', Long, otherVehicle) == 1
+    }
+
+    def 'OpenAPI describes vehicle update and deletion'() {
+        when:
+        def response = get('/v3/api-docs')
+
+        then:
+        response.statusCode() == 200
+        def operations = JSON.readValue(response.body(), Map).paths['/api/v1/vehicles/{id}']
+        operations.put.requestBody != null
+        operations.put.requestBody.content['application/json'].schema['$ref'] == '#/components/schemas/UpdateVehicleRequest'
+        operations.put.responses['200'].content.containsKey('application/json')
+        operations.put.responses.keySet().containsAll(['200', '400', '404'])
+        operations.delete.responses.keySet().containsAll(['204', '404'])
+    }
+
+    private HttpResponse<String> put(UUID id, Map payload) {
+        client.send(HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/v1/vehicles/${id}"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
+                .header('Content-Type', 'application/json')
+                .PUT(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
+                .build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    private HttpResponse<String> delete(UUID id) {
+        client.send(HttpRequest.newBuilder(URI.create("http://localhost:${port}/api/v1/vehicles/${id}"))
+                .header('Authorization', "Bearer ${token(OWNER.toString())}".toString())
+                .DELETE().build(), HttpResponse.BodyHandlers.ofString())
+    }
+
     private void insertVehicle(UUID id, UUID owner, String make) {
         jdbc.update('''INSERT INTO vehicles (id, owner_id, make, model, production_year, fuel_type, currency, initial_odometer_km)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)''', id, owner, make, 'Test', 2020, 'PETROL', 'PLN', 100)

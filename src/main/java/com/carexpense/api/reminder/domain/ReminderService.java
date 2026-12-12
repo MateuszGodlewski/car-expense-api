@@ -31,12 +31,16 @@ public class ReminderService {
     public ReminderDetails create(UUID vehicleId, UUID ownerId, String title, ReminderType type,
                                   LocalDate dueDate, Integer dueOdometerKm, String notes) {
         var vehicle = vehicles.findById(ownerId, vehicleId);
+        validate(title, type, dueDate, dueOdometerKm);
+        var reminder = reminders.save(new Reminder(vehicleId, title, type, dueDate, dueOdometerKm, notes));
+        return details(reminder, currentOdometer(vehicle), LocalDate.now(clock));
+    }
+
+    private void validate(String title, ReminderType type, LocalDate dueDate, Integer dueOdometerKm) {
         if (title == null || title.isBlank() || title.length() > 150 || type == null
                 || (dueDate == null && dueOdometerKm == null) || (dueOdometerKm != null && dueOdometerKm < 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid reminder data");
         }
-        var reminder = reminders.save(new Reminder(vehicleId, title, type, dueDate, dueOdometerKm, notes));
-        return details(reminder, currentOdometer(vehicle), LocalDate.now(clock));
     }
 
     @Transactional(readOnly = true)
@@ -51,6 +55,17 @@ public class ReminderService {
     @Transactional(readOnly = true)
     public ReminderDetails find(UUID id, UUID ownerId) {
         var reminder = findOwned(id, ownerId);
+        var vehicle = vehicles.findById(ownerId, reminder.getVehicleId());
+        return details(reminder, currentOdometer(vehicle), LocalDate.now(clock));
+    }
+
+    @Transactional
+    public ReminderDetails update(UUID id, UUID ownerId, String title, ReminderType type,
+                                  LocalDate dueDate, Integer dueOdometerKm, String notes) {
+        var reminder = findOwned(id, ownerId);
+        validate(title, type, dueDate, dueOdometerKm);
+        reminder.update(title, type, dueDate, dueOdometerKm, notes);
+        reminders.saveAndFlush(reminder);
         var vehicle = vehicles.findById(ownerId, reminder.getVehicleId());
         return details(reminder, currentOdometer(vehicle), LocalDate.now(clock));
     }
