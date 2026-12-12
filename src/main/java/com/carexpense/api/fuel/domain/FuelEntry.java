@@ -32,6 +32,10 @@ public class FuelEntry {
 
     public FuelEntry(UUID expenseId, BigDecimal liters, BigDecimal pricePerLiter, boolean fullTank, String stationName) {
         this.expenseId = expenseId;
+        update(liters, pricePerLiter, fullTank, stationName);
+    }
+
+    public void update(BigDecimal liters, BigDecimal pricePerLiter, boolean fullTank, String stationName) {
         this.liters = liters;
         this.pricePerLiter = pricePerLiter;
         this.fullTank = fullTank;

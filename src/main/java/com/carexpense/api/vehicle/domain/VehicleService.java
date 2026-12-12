@@ -35,6 +35,14 @@ public class VehicleService {
     }
 
     @Transactional
+    public Vehicle update(UUID ownerId, UUID vehicleId, String make, String model, int productionYear,
+                          String licensePlate, FuelType fuelType, String currency, int initialOdometerKm) {
+        var vehicle = findById(ownerId, vehicleId);
+        vehicle.update(make, model, productionYear, licensePlate, fuelType, currency, initialOdometerKm);
+        return vehicleRepository.saveAndFlush(vehicle);
+    }
+
+    @Transactional
     public void delete(UUID ownerId, UUID vehicleId) {
         vehicleRepository.delete(findById(ownerId, vehicleId));
     }

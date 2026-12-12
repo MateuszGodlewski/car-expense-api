@@ -3,6 +3,8 @@ package com.carexpense.api.expense.api;
 import com.carexpense.api.common.CurrentUserProvider;
 import com.carexpense.api.expense.domain.ExpenseCategory;
 import com.carexpense.api.expense.domain.ExpenseService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -53,5 +55,16 @@ public class ExpenseController {
     @GetMapping("/{expenseId}")
     public ResponseEntity<ExpenseResponse> get(@PathVariable UUID vehicleId, @PathVariable UUID expenseId) {
         return ResponseEntity.ok(ExpenseResponse.from(expenses.find(vehicleId, currentUser.getCurrentUserId(), expenseId)));
+    }
+
+    @DeleteMapping("/{expenseId}")
+    @Operation(summary = "Delete a vehicle expense")
+    @ApiResponse(responseCode = "204", description = "Expense deleted")
+    @ApiResponse(responseCode = "404", description = "Expense not found")
+    public ResponseEntity<Void> delete(@PathVariable UUID vehicleId, @PathVariable UUID expenseId) {
+        var ownerId = currentUser.getCurrentUserId();
+        expenses.find(vehicleId, ownerId, expenseId);
+        expenses.delete(ownerId, expenseId);
+        return ResponseEntity.noContent().build();
     }
 }

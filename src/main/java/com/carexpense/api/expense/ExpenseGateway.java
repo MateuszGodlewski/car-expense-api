@@ -29,10 +29,30 @@ public class ExpenseGateway {
     }
 
     @Transactional(readOnly = true)
+    public OwnedFuelExpense findFuelExpense(UUID ownerId, UUID expenseId) {
+        var e = expenses.findFuel(ownerId, expenseId);
+        return new OwnedFuelExpense(e.getId(), e.getVehicleId(), e.getExpenseDate(), e.getAmount(),
+                e.getOdometerKm(), e.getTitle(), e.getNotes());
+    }
+
+    @Transactional
+    public void updateFuelExpense(UUID vehicleId, UUID ownerId, UUID expenseId, LocalDate date, BigDecimal amount,
+                                  Integer odometerKm, String title, String notes) {
+        expenses.updateFuel(vehicleId, ownerId, expenseId, date, amount, odometerKm, title, notes);
+    }
+
+    @Transactional
+    public void deleteFuelExpense(UUID vehicleId, UUID ownerId, UUID expenseId) {
+        expenses.deleteFuel(vehicleId, ownerId, expenseId);
+    }
+
+    @Transactional(readOnly = true)
     public List<FuelExpense> listFuelExpenses(UUID vehicleId, UUID ownerId) {
         return expenses.listFuel(vehicleId, ownerId).stream()
                 .map(e -> new FuelExpense(e.getId(), e.getExpenseDate(), e.getAmount(), e.getOdometerKm())).toList();
     }
 
     public record FuelExpense(UUID id, LocalDate expenseDate, BigDecimal amount, Integer odometerKm) {}
+    public record OwnedFuelExpense(UUID id, UUID vehicleId, LocalDate date, BigDecimal amount,
+                                   Integer odometerKm, String title, String notes) {}
 }

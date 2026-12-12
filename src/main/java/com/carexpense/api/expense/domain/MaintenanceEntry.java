@@ -31,6 +31,12 @@ public class MaintenanceEntry {
         this.warrantyUntil = warrantyUntil;
     }
 
+    public void update(String workshopName, String replacedParts, LocalDate warrantyUntil) {
+        this.workshopName = workshopName;
+        this.replacedParts = replacedParts;
+        this.warrantyUntil = warrantyUntil;
+    }
+
     public String getWorkshopName() { return workshopName; }
     public String getReplacedParts() { return replacedParts; }
     public LocalDate getWarrantyUntil() { return warrantyUntil; }
