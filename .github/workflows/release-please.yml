@@ -18,3 +18,29 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - uses: actions/checkout@v7.0.1
+        if: ${{ steps.release.outputs.pr }}
+        with:
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        if: ${{ steps.release.outputs.pr }}
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Sync pom.xml version in Release PR
+        if: ${{ steps.release.outputs.pr }}
+        run: |
+          NEXT_VERSION=$(echo '${{ steps.release.outputs.pr }}' | jq -r '.version')
+          ./mvnw versions:set -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
+          if ! git diff --quiet pom.xml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pom.xml
+            git commit -m "chore(release): update pom.xml to $NEXT_VERSION"
+            git push
+          fi
