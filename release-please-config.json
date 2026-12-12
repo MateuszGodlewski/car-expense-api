@@ -1,8 +1,9 @@
 {
-  "$schema": "https://githubusercontent.com",
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "packages": {
     ".": {
       "release-type": "maven",
+      "skip-snapshot": true,
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
