@@ -2,7 +2,14 @@
   "$schema": "https://githubusercontent.com",
   "packages": {
     ".": {
-      "release-type": "maven",
+      "release-type": "simple",
+      "extra-files": [
+        {
+          "type": "xml",
+          "path": "pom.xml",
+          "xpath": "//project/version"
+        }
+      ],
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
