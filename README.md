@@ -27,13 +27,12 @@ user identity to scope access to their data. Flyway manages the database schema.
 
 Requirements: Java 25, Docker with Compose, and a shell capable of running the Maven wrapper.
 
-1. Copy `.env.example` to `.env` and replace its placeholder credentials. To use the local
-   `testuser` / `password` login, set `KEYCLOAK_TEST_USERNAME=testuser` and
-   `KEYCLOAK_TEST_PASSWORD=password` in `.env`.
+1. Copy `.env.example` to `.env` and replace every placeholder. The local values are for
+   development only; never reuse them in a deployed environment.
 2. Start the development services with `docker compose up -d`.
-3. Set `DB_USERNAME` and `DB_PASSWORD` in your shell to match `POSTGRES_USER` and
-   `POSTGRES_PASSWORD` in `.env`. The IDE-run application connects to database `carexpense`;
-   if you change `POSTGRES_DB`, also set `SPRING_DATASOURCE_URL` accordingly.
+3. Set `SPRING_DATASOURCE_URL`, `DB_USERNAME`, and `DB_PASSWORD` in your shell to match the
+   database settings in `.env`. The IDE-run application does not have database credential
+   defaults and will fail to start unless these variables are supplied.
 4. Run `./mvnw spring-boot:run` (on Windows, `./mvnw.cmd spring-boot:run`). Open
    [Swagger UI](http://localhost:8080/swagger-ui.html), select **Authorize**, and sign in
    with the test user.
@@ -80,6 +79,21 @@ Browser requests to `/api/v1/**` are allowed from `http://localhost:4200` by def
 `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact origins for other environments; CORS
 does not replace bearer-token authentication. Configure Keycloak's client redirect URIs and web
 origins separately when using another Angular origin.
+
+## Production configuration
+
+Provide these values through the deployment platform's secret and environment configuration:
+
+- `SPRING_DATASOURCE_URL`, `DB_USERNAME`, and `DB_PASSWORD`
+- `OAUTH2_ISSUER_URI` and `OAUTH2_JWK_SET_URI`
+- `CORS_ALLOWED_ORIGINS`
+- `SWAGGER_OAUTH_CLIENT_ID`
+
+The application intentionally has no database credential defaults. Use TLS for PostgreSQL and
+the identity provider, use a dedicated production realm/client, and rotate all secrets. Do not use
+the development Keycloak realm, bootstrap administrator account, test user, or HTTP endpoints in
+production. Configure the production frontend origin in `CORS_ALLOWED_ORIGINS`, and configure the
+same origin as the Keycloak web origin and redirect URI for `carexpense-web`.
 
 ## Running tests
 

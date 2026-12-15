@@ -13,9 +13,9 @@ spring:
           issuer-uri: ${OAUTH2_ISSUER_URI:http://localhost:8081/realms/carexpense}
           jwk-set-uri: ${OAUTH2_JWK_SET_URI:${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs}
   datasource:
-    url: jdbc:postgresql://localhost:5432/carexpense
-    username: ${DB_USERNAME:carexpense_user}
-    password: ${DB_PASSWORD:carexpense_password}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/carexpense}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
