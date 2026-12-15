@@ -153,13 +153,22 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
     }
 
     def 'GET returns 404 for an unknown vehicle and another owner vehicle'() {
+        given:
+        def id = foreign ? otherVehicle : UUID.randomUUID()
+
         when:
-        def response = get("/api/v1/vehicles/${foreign ? otherVehicle : UUID.randomUUID()}")
+        def response = get("/api/v1/vehicles/${id}")
 
         then:
         response.statusCode() == 404
-        response.headers().firstValue('Content-Type').orElse('').startsWith('application/problem+json')
-        JSON.readValue(response.body(), Map).status == 404
+        response.headers().firstValue('Content-Type').orElse('').startsWith('application/json')
+        def error = JSON.readValue(response.body(), Map)
+        error.status == 404
+        error.error == 'Not Found'
+        error.code == 'NOT_FOUND'
+        error.message == 'Resource not found.'
+        error.path == "/api/v1/vehicles/${id}"
+        error.fieldErrors.empty
 
         where:
         foreign << [false, true]
@@ -174,8 +183,14 @@ class VehicleControllerSpec extends AbstractIntegrationSpec {
 
         then:
         response.statusCode() == 400
-        response.headers().firstValue('Content-Type').orElse('').startsWith('application/problem+json')
-        JSON.readValue(response.body(), Map).status == 400
+        response.headers().firstValue('Content-Type').orElse('').startsWith('application/json')
+        def error = JSON.readValue(response.body(), Map)
+        error.status == 400
+        error.code == 'VALIDATION_FAILED'
+        error.message == 'Request validation failed.'
+        error.path == '/api/v1/vehicles'
+        error.fieldErrors
+        error.fieldErrors.every { it.field && it.message }
         jdbc.queryForObject('SELECT count(*) FROM vehicles', Long) == before
 
         where:

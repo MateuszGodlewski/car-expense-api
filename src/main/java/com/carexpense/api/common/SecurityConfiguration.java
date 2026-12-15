@@ -3,6 +3,7 @@ package com.carexpense.api.common;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -25,6 +26,12 @@ import java.util.List;
 
 @Configuration
 public class SecurityConfiguration {
+    private final ApiErrorResponseWriter errorResponseWriter;
+
+    public SecurityConfiguration(ApiErrorResponseWriter errorResponseWriter) {
+        this.errorResponseWriter = errorResponseWriter;
+    }
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         return http
@@ -35,7 +42,16 @@ public class SecurityConfiguration {
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml", "/actuator/health").permitAll()
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler((request, response, _) ->
+                                errorResponseWriter.write(request, response, HttpStatus.FORBIDDEN,
+                                        ApiErrorResponse.ErrorCode.FORBIDDEN,
+                                        "You do not have permission to perform this action.")))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint((request, response, _) ->
+                                errorResponseWriter.write(request, response, HttpStatus.UNAUTHORIZED,
+                                        ApiErrorResponse.ErrorCode.UNAUTHORIZED, "Authentication is required.")))
                 .build();
     }
 

@@ -1,7 +1,10 @@
 package com.carexpense.api.vehicle.api;
 
+import com.carexpense.api.common.ApiErrorResponse;
 import com.carexpense.api.common.CurrentUserProvider;
 import com.carexpense.api.vehicle.domain.VehicleService;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -36,6 +39,12 @@ public class VehicleController {
 
     @PostMapping
     @Operation(summary = "Create a vehicle")
+    @ApiResponses({
+            @ApiResponse(responseCode = "400", description = "Invalid vehicle data",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Vehicle not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public ResponseEntity<VehicleResponse> createVehicle(@Valid @RequestBody CreateVehicleRequest request) {
         var vehicle = vehicleService.create(currentUserProvider.getCurrentUserId(), request.make(), request.model(),
                 request.productionYear(), request.licensePlate(), request.fuelType(), request.currency(),

@@ -40,6 +40,14 @@ class CorsAndOpenApiSpec extends AbstractIntegrationSpec {
 
         then:
         response.statusCode() == 401
+        response.headers().firstValue('Content-Type').orElse('').startsWith('application/json')
+        def error = JSON.readValue(response.body(), Map)
+        error.status == 401
+        error.error == 'Unauthorized'
+        error.code == 'UNAUTHORIZED'
+        error.message == 'Authentication is required.'
+        error.path == '/api/v1/vehicles'
+        error.fieldErrors.empty
     }
 
     def 'OpenAPI describes global Keycloak authorization code security'() {
@@ -60,6 +68,7 @@ class CorsAndOpenApiSpec extends AbstractIntegrationSpec {
         flow.tokenUrl == "${ISSUER}/protocol/openid-connect/token".toString()
         flow.scopes.keySet().containsAll(['openid', 'profile', 'email'])
         docs.security.any { it.containsKey('keycloak') }
+        docs.components.schemas.ApiErrorResponse != null
         def operation = docs.paths['/api/v1/vehicles'].get
         operation != null
         !operation.containsKey('security') || operation.security.any { it.containsKey('keycloak') }
