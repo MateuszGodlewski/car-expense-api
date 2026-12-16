@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://coderabbit.ai
+language: "en-US"
+
+reviews:
+  profile: "assertive"
+  high_level_summary: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+
+  path_filters:
+    - "!**/target/**"
+    - "!**/.mvn/**"
+
+  path_instructions:
+    - path: "src/main/java/**/*.java"
+      instructions: |
+        Project: car-expense-api (Java 25, Spring Boot 3.5+, PostgreSQL 17, Flyway).
+        Strictly enforce these project rules:
+        - No Lombok: Flag ANY Lombok annotation (@Data, @Slf4j, @Builder, @RequiredArgsConstructor, etc.). Require Java records for DTOs, standard constructors for DI, and SLF4J LoggerFactory for logging.
+        - Architecture (Package-by-Feature): Enforce strict boundaries between com.carexpense.api.<feature>.api and com.carexpense.api.<feature>.domain. Prevent cross-feature domain/repository leakage and keep domain classes package-private where possible.
+        - Financial Precision: Enforce BigDecimal for all monetary amounts and fuel prices. Flag any use of double, float, Double, or Float for money or fuel calculations.
+        - REST & Validation: Require Jakarta Bean Validation annotations (@NotNull, @Positive, @PastOrPresent) on request records, @Valid in controllers, and ResponseEntity with explicit HTTP status codes (201, 204, etc.). Never expose JPA entities directly from controllers.
+        - Java 25: Encourage records, pattern matching, and clear use of var.
+
+    - path: "src/main/resources/db/migration/**/*.sql"
+      instructions: |
+        Flyway migration rules (ddl-auto: validate):
+        - CRITICAL: Flag any modification or deletion of previously committed versioned migration files (V1__..., etc.). Only new incremental scripts (V2__..., V3__...) are allowed.
+        - Financial SQL types: Ensure monetary columns use NUMERIC(10, 2) and fuel price columns use NUMERIC(8, 3). Flag FLOAT, REAL, or DOUBLE PRECISION for financial data.
+
+    - path: "src/test/groovy/**/*Spec.groovy"
+      instructions: |
+        Testing rules (Spock Framework + Testcontainers):
+        - Enforce Spock specifications extending spock.lang.Specification with idiomatic BDD blocks (given:, when:, then:, where:) and native Spock mocking (Mock(), Stub()).
+        - Flag any JUnit 5 assertions/annotations (@Test from org.junit.jupiter) or Mockito usage (@MockBean, Mockito.when).
+        - Ensure integration tests properly use @SpringBootTest with Testcontainers PostgreSQLContainer.
+
+    - path: "src/test/java/**/*.java"
+      instructions: |
+        CRITICAL: Flag any new JUnit test files in src/test/java. All unit and integration tests in this repository must be written in Groovy using Spock Framework under src/test/groovy (*Spec.groovy).
+
+chat:
+  auto_reply: true
